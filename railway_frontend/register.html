@@ -1,0 +1,106 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - RailFlow RMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 min-h-screen font-sans flex flex-col">
+
+  <header class="bg-[#0f2454] text-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5 text-lg font-extrabold tracking-tight">
+        <span class="text-xl">🚆</span>
+        <span>RailFlow <span class="text-amber-400">RMS</span></span>
+      </a>
+      <nav class="flex items-center gap-5 text-xs font-semibold">
+        <a href="index.html" class="text-slate-100 hover:text-amber-400 transition">Home</a>
+        <a href="login.html" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-md transition">
+          Login
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-8 w-full max-w-md shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#1e3a8a]">NEW PASSENGER REGISTRATION</span>
+        <h1 class="text-xl font-extrabold text-slate-900 mt-1">Create RailFlow Account</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Register to book e-Tickets and receive automatic PDF passes</p>
+      </div>
+
+      <div id="msg-box" class="hidden p-3 text-xs font-medium rounded-lg"></div>
+
+      <form id="register-form" class="space-y-4 text-xs">
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Username</label>
+          <input
+            type="text"
+            id="username"
+            placeholder="Choose a username"
+            required
+            class="w-full bg-white border border-slate-300 text-slate-900 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[#1e3a8a]"
+          />
+        </div>
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Email Address (For Ticket PDF Delivery)</label>
+          <input
+            type="email"
+            id="email"
+            placeholder="passenger@example.com"
+            required
+            class="w-full bg-white border border-slate-300 text-slate-900 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[#1e3a8a]"
+          />
+        </div>
+        <div>
+          <label class="block text-slate-700 font-bold mb-1">Password</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Create a strong password"
+            required
+            class="w-full bg-white border border-slate-300 text-slate-900 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[#1e3a8a]"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-lg transition shadow-sm"
+        >
+          Register Account ➔
+        </button>
+      </form>
+
+      <div class="text-center text-xs text-slate-500 pt-3 border-t border-slate-100">
+        Already have an account? <a href="login.html" class="text-[#1e3a8a] font-bold hover:underline">Sign In Here</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    document.getElementById("register-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgBox = document.getElementById("msg-box");
+      msgBox.classList.add("hidden");
+
+      const data = await apiRequest("/register/", "POST", {
+        username: document.getElementById("username").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      });
+
+      msgBox.classList.remove("hidden");
+      if (data && data.message) {
+        msgBox.className = "p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold rounded-lg";
+        msgBox.textContent = "Account registered! Redirecting to login...";
+        setTimeout(() => window.location.href = "login.html", 1200);
+      } else {
+        msgBox.className = "p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-lg";
+        msgBox.textContent = data?.username || data?.error || "Registration failed.";
+      }
+    });
+  </script>
+</body>
+</html>

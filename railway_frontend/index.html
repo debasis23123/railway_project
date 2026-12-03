@@ -1,0 +1,303 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RailFlow RMS - Live PNR & IRCTC Reservation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 min-h-screen font-sans flex flex-col">
+
+  <header class="bg-[#0f2454] text-white shadow-sm sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5 text-lg font-extrabold tracking-tight">
+        <span class="text-xl">🚆</span>
+        <span>RailFlow <span class="text-amber-400">RMS</span></span>
+      </a>
+
+      <nav class="flex items-center gap-6 text-xs font-semibold">
+        <a href="book.html" class="text-slate-100 hover:text-amber-400 transition">Book New Ticket</a>
+        <a href="dashboard.html" class="text-slate-100 hover:text-amber-400 transition">My Dashboard</a>
+        <a id="nav-login" href="login.html" class="text-slate-100 hover:text-amber-400 transition">Login</a>
+        <a id="nav-register" href="register.html" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-md transition shadow-sm">
+          Register
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl mx-auto w-full px-4 py-10 space-y-7">
+
+    <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm">
+      <h1 class="text-base font-extrabold text-[#0f2454] mb-4">
+        Live PNR Status Enquiry
+      </h1>
+
+      <form id="pnr-form" class="flex flex-col sm:flex-row gap-3">
+        <input
+          type="text"
+          id="pnr-input"
+          placeholder="ENTER 10-DIGIT PNR NUMBER..."
+          maxlength="12"
+          required
+          class="flex-1 bg-white border border-slate-300 text-slate-800 placeholder-slate-400 rounded-lg px-4 py-3 text-xs font-mono tracking-wider uppercase focus:outline-none focus:border-[#1e3a8a]"
+        />
+        <button
+          type="submit"
+          id="pnr-btn"
+          class="bg-[#1e3a8a] hover:bg-[#172e6e] text-white font-bold px-7 py-3 rounded-lg text-xs tracking-wide transition shadow-sm whitespace-nowrap"
+        >
+          Check PNR
+        </button>
+      </form>
+
+      <div id="pnr-error" class="hidden mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3.5 py-2.5 rounded-lg"></div>
+    </section>
+
+    <section id="ers-card" class="hidden bg-white border-2 border-[#1e3a8a] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#1e3a8a]">
+            ELECTRONIC RESERVATION SLIP (ERS)
+          </div>
+          <div id="ers-pnr" class="text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5 font-mono">
+            PNR: -
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="window.print()"
+          class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-lg text-xs flex items-center justify-center gap-2 shadow-sm transition self-start sm:self-auto"
+        >
+          <span>🖨️</span> Download / Print ERS PDF
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs pt-1">
+        <div>
+          <div class="text-[11px] text-slate-400 font-medium">Train</div>
+          <div id="ers-train" class="font-bold text-slate-900 mt-0.5">-</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-400 font-medium">Route</div>
+          <div id="ers-route" class="font-bold text-slate-900 mt-0.5">-</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-400 font-medium">Journey Date</div>
+          <div id="ers-date" class="font-bold text-slate-900 font-mono mt-0.5">-</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-400 font-medium">Class & Fare</div>
+          <div id="ers-fare" class="font-bold text-slate-900 font-mono mt-0.5">-</div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-3">
+          PASSENGER DETAILS
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="text-slate-500 border-b border-slate-100">
+                <th class="pb-2.5 font-semibold w-12">#</th>
+                <th class="pb-2.5 font-semibold">Passenger Name</th>
+                <th class="pb-2.5 font-semibold">Age / Gender</th>
+                <th class="pb-2.5 font-semibold">Booking Status</th>
+              </tr>
+            </thead>
+            <tbody id="ers-passengers" class="divide-y divide-slate-100 text-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-sm font-extrabold text-[#0f2454]">Active Train Services</h2>
+          <p class="text-[11px] text-slate-400">Select a train to reserve berths with instant PDF e-Ticket</p>
+        </div>
+        <a href="book.html" class="bg-orange-600 hover:bg-orange-700 text-white font-bold px-4 py-2 rounded-lg text-xs transition">
+          Book Ticket ➔
+        </a>
+      </div>
+
+      <div id="trains-list" class="divide-y divide-slate-100 text-xs">
+        <div class="py-6 text-center text-slate-400">Loading active trains...</div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="fixed bottom-5 right-5 z-50">
+    <div id="chat-window" class="hidden mb-3 w-80 sm:w-96 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="bg-[#0f2454] text-white px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span>🤖</span>
+          <span class="text-xs font-bold">RailFlow AI Support</span>
+        </div>
+        <button onclick="toggleChat()" class="text-slate-300 hover:text-white text-xs font-bold">✕</button>
+      </div>
+      <div id="chat-messages" class="p-4 h-60 overflow-y-auto space-y-2.5 text-xs bg-slate-50">
+        <div class="bg-white border border-slate-200 text-slate-700 p-2.5 rounded-lg">
+          Hello! Ask me about train schedules, fares, or PNR status.
+        </div>
+      </div>
+      <form id="chat-form" class="p-2.5 border-t border-slate-200 bg-white flex gap-2">
+        <input
+          type="text"
+          id="chat-input"
+          placeholder="Ask a question..."
+          required
+          class="flex-1 bg-slate-100 border border-slate-200 text-slate-800 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#1e3a8a]"
+        />
+        <button type="submit" class="bg-[#1e3a8a] hover:bg-[#172e6e] text-white font-bold px-3.5 py-2 rounded-lg text-xs">
+          Send
+        </button>
+      </form>
+    </div>
+
+    <button
+      onclick="toggleChat()"
+      class="ml-auto bg-[#0f2454] hover:bg-[#1e3a8a] text-white font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-xs transition"
+    >
+      <span>💬</span> Railway AI
+    </button>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    function renderERS(data) {
+      const card = document.getElementById("ers-card");
+      card.classList.remove("hidden");
+
+      document.getElementById("ers-pnr").textContent = `PNR: ${data.pnr}`;
+      document.getElementById("ers-train").textContent = data.train_name;
+      document.getElementById("ers-route").textContent =
+        data.source && data.destination ? `${data.source} → ${data.destination}` : "Verified Route";
+      document.getElementById("ers-date").textContent = data.journey_date || data.date;
+      document.getElementById("ers-fare").textContent = `${data.travel_class || "SL"} • ₹${data.total_fare || data.total_price || "0.00"}`;
+
+      const tbody = document.getElementById("ers-passengers");
+      tbody.innerHTML = "";
+
+      (data.passengers || []).forEach((p, idx) => {
+        const genderShort = p.gender ? p.gender.charAt(0).toUpperCase() : "M";
+        const statusText = p.status || `${data.status} / ${p.coach || "S1"} / ${p.seat_number || "-"}`;
+        const statusColor = statusText.includes("CANCELLED")
+          ? "text-rose-600"
+          : statusText.includes("WL") || statusText.includes("WAITING")
+            ? "text-amber-600"
+            : "text-emerald-600";
+
+        tbody.innerHTML += `
+          <tr>
+            <td class="py-3 text-slate-500 font-mono">${idx + 1}</td>
+            <td class="py-3 font-bold text-slate-900">${p.name}</td>
+            <td class="py-3 text-slate-600">${p.age} / ${genderShort}</td>
+            <td class="py-3 font-bold ${statusColor}">${statusText}</td>
+          </tr>
+        `;
+      });
+    }
+
+    document.getElementById("pnr-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pnr = document.getElementById("pnr-input").value.trim().toUpperCase();
+      const errBox = document.getElementById("pnr-error");
+      const btn = document.getElementById("pnr-btn");
+
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Checking...";
+
+      const data = await apiRequest("/pnr/", "POST", { pnr });
+
+      btn.disabled = false;
+      btn.textContent = "Check PNR";
+
+      if (data && data.pnr) {
+        renderERS(data);
+      } else {
+        document.getElementById("ers-card").classList.add("hidden");
+        errBox.textContent = data?.detail || data?.error || "Invalid PNR number. Please check and try again.";
+        errBox.classList.remove("hidden");
+      }
+    });
+
+    async function loadTrains() {
+      const trains = await apiRequest("/trains/");
+      const list = document.getElementById("trains-list");
+      list.innerHTML = "";
+
+      if (!trains || trains.error || trains.length === 0) {
+        list.innerHTML = `<div class="py-4 text-center text-slate-400">No active trains found.</div>`;
+        return;
+      }
+
+      trains.forEach(t => {
+        const trainNo = t.train_number || `128${String(t.id).padStart(2, "0")}`;
+        const stops = t.routes && t.routes.length > 0
+          ? t.routes.map(r => r.station_name).join(" → ")
+          : (t.source && t.destination ? `${t.source} → ${t.destination}` : "Express Corridor");
+
+        list.innerHTML += `
+          <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-900">${trainNo} ${t.name}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${stops} • <span class="font-mono text-slate-700">₹${t.price_per_km}/km</span></div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded font-semibold">
+                ${t.seats} Berths
+              </span>
+              <a href="book.html" class="bg-[#1e3a8a] hover:bg-[#172e6e] text-white font-bold px-3.5 py-1.5 rounded-md text-[11px] transition">
+                Reserve
+              </a>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function toggleChat() {
+      document.getElementById("chat-window").classList.toggle("hidden");
+    }
+
+    document.getElementById("chat-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const box = document.getElementById("chat-messages");
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      box.innerHTML += `<div class="bg-[#1e3a8a] text-white p-2.5 rounded-lg ml-8">${msg}</div>`;
+      input.value = "";
+      box.scrollTop = box.scrollHeight;
+
+      const res = await apiRequest("/chat/", "POST", { message: msg, question: msg });
+      const reply = res?.reply || res?.answer || res?.error || "Unable to respond right now.";
+      box.innerHTML += `<div class="bg-white border border-slate-200 text-slate-700 p-2.5 rounded-lg mr-6 whitespace-pre-line">${reply}</div>`;
+      box.scrollTop = box.scrollHeight;
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const username = localStorage.getItem("username");
+      if (username && localStorage.getItem("access_token")) {
+        document.getElementById("nav-login").textContent = `👤 ${username}`;
+        document.getElementById("nav-login").href = "dashboard.html";
+        document.getElementById("nav-register").textContent = "Logout";
+        document.getElementById("nav-register").href = "#";
+        document.getElementById("nav-register").onclick = (e) => {
+          e.preventDefault();
+          localStorage.clear();
+          window.location.href = "login.html";
+        };
+      }
+      loadTrains();
+    });
+  </script>
+</body>
+</html>
