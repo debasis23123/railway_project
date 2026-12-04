@@ -1,13 +1,12 @@
-Django>=5.0
+﻿Django>=5.0,<6.0
 djangorestframework
 djangorestframework-simplejwt
 django-cors-headers
 google-genai
 python-dotenv
-mysqlclient
 PyMySQL
+cryptography
+certifi
 gunicorn
 whitenoise
 dj-database-url
-cryptography
-certifi
