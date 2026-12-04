@@ -158,3 +158,14 @@ EMAIL_USE_SSL = True
 EMAIL_HOST_USER = 'samalsagar618@gmail.com'
 EMAIL_HOST_PASSWORD = 'xyssrfwndvmmchme'
 DEFAULT_FROM_EMAIL = 'samalsagar618@gmail.com'
+
+# Production Static Files Configuration (Render + WhiteNoise)
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
