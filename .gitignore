@@ -1,8 +1,6 @@
-﻿__pycache__/
-*.py[cod]
-*.sqlite3
-.env
+﻿.env
 venv/
-.venv/
-.idea/
-.vscode/
+__pycache__/
+*.pyc
+staticfiles/
+db.sqlite3
