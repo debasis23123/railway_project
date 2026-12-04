@@ -10,3 +10,4 @@ certifi
 gunicorn
 whitenoise
 dj-database-url
+python-decouple
