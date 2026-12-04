@@ -1,4 +1,4 @@
-import os
+﻿import os
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.http import HttpResponse
@@ -356,7 +356,7 @@ def api_chat_endpoint(request):
     try:
         client = genai.Client(api_key=api_key)
         res = client.models.generate_content(
-            model='gemini-2.5-flash',
+            model='gemini-3.5-flash-lite',
             contents=f"You are RailFlow AI, an Indian Railways assistant. Keep answers brief.\nUser: {user_message}",
         )
         return Response({'reply': res.text, 'answer': res.text})
@@ -365,3 +365,5 @@ def api_chat_endpoint(request):
             {'reply': f'AI error: {str(e)}', 'answer': f'AI error: {str(e)}'},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
+
+
