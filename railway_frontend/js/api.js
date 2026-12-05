@@ -1,4 +1,4 @@
-﻿const API_BASE_URL = "/api";
+const API_BASE_URL = "/api";
 
 async function apiRequest(endpoint, method = "GET", body = null) {
   const publicEndpoints = ["/trains/", "/pnr/", "/chat/", "/register/", "/token/"];

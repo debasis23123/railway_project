@@ -1,106 +1,169 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Register - RailFlow RMS</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passenger Registration | RailFlow RMS</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="bg-[#f8fafc] text-slate-800 min-h-screen font-sans flex flex-col">
-
-  <header class="bg-[#0f2454] text-white shadow-sm">
-    <div class="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between">
-      <a href="index.html" class="flex items-center gap-2.5 text-lg font-extrabold tracking-tight">
-        <span class="text-xl">🚆</span>
-        <span>RailFlow <span class="text-amber-400">RMS</span></span>
-      </a>
-      <nav class="flex items-center gap-5 text-xs font-semibold">
-        <a href="index.html" class="text-slate-100 hover:text-amber-400 transition">Home</a>
-        <a href="login.html" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-md transition">
-          Login
-        </a>
-      </nav>
+<body class="bg-slate-100 min-h-screen flex flex-col">
+  <nav class="bg-blue-950 text-white px-6 py-4 shadow-md flex justify-between items-center">
+    <a href="index.html" class="text-xl font-bold tracking-wide flex items-center gap-2">
+      <span>🚆</span> RailFlow <span class="text-amber-400">RMS</span>
+    </a>
+    <div class="flex items-center gap-5 text-sm">
+      <a href="index.html" class="hover:text-amber-300">Trains</a>
+      <a href="book.html" class="hover:text-amber-300">Book Ticket</a>
+      <a href="login.html" class="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded font-semibold">Login</a>
     </div>
-  </header>
+  </nav>
 
   <main class="flex-1 flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl p-8 w-full max-w-md shadow-sm space-y-6">
-      <div class="border-b border-slate-100 pb-4">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#1e3a8a]">NEW PASSENGER REGISTRATION</span>
-        <h1 class="text-xl font-extrabold text-slate-900 mt-1">Create RailFlow Account</h1>
-        <p class="text-xs text-slate-500 mt-0.5">Register to book e-Tickets and receive automatic PDF passes</p>
+    <div class="bg-white p-8 rounded-2xl shadow-lg max-w-md w-full border border-slate-200">
+      <div class="text-center mb-6">
+        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full uppercase">New Account</span>
+        <h1 class="text-2xl font-extrabold text-slate-900 mt-2">Passenger Registration</h1>
+        <p class="text-slate-500 text-sm mt-1">Create your RailFlow account to book train tickets</p>
       </div>
 
-      <div id="msg-box" class="hidden p-3 text-xs font-medium rounded-lg"></div>
+      <div id="reg-msg" class="hidden text-sm p-3 rounded-lg mb-4"></div>
 
-      <form id="register-form" class="space-y-4 text-xs">
+      <form onsubmit="handleRegister(event)" class="space-y-4">
         <div>
-          <label class="block text-slate-700 font-bold mb-1">Username</label>
-          <input
-            type="text"
-            id="username"
-            placeholder="Choose a username"
-            required
-            class="w-full bg-white border border-slate-300 text-slate-900 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[#1e3a8a]"
-          />
+          <label for="reg-username" class="block text-sm font-semibold text-slate-700 mb-1">Username</label>
+          <input id="reg-username" type="text" required placeholder="Choose a unique username"
+                 class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-700" />
         </div>
+
         <div>
-          <label class="block text-slate-700 font-bold mb-1">Email Address (For Ticket PDF Delivery)</label>
-          <input
-            type="email"
-            id="email"
-            placeholder="passenger@example.com"
-            required
-            class="w-full bg-white border border-slate-300 text-slate-900 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[#1e3a8a]"
-          />
+          <label for="reg-email" class="block text-sm font-semibold text-slate-700 mb-1">Email Address</label>
+          <input id="reg-email" type="email" required placeholder="you@example.com"
+                 class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-700" />
         </div>
+
         <div>
-          <label class="block text-slate-700 font-bold mb-1">Password</label>
-          <input
-            type="password"
-            id="password"
-            placeholder="Create a strong password"
-            required
-            class="w-full bg-white border border-slate-300 text-slate-900 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[#1e3a8a]"
-          />
+          <label for="reg-password" class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
+          <div class="relative flex items-center">
+            <input id="reg-password" type="password" minlength="6" required placeholder="At least 6 characters"
+                   class="w-full border border-slate-300 rounded-lg pl-3.5 pr-10 py-2.5 text-sm focus:outline-none focus:border-blue-700" />
+            <button type="button" onclick="togglePassword('reg-password', this)" aria-label="Toggle password visibility"
+                    class="absolute right-3 text-slate-500 hover:text-slate-800 focus:outline-none">
+              <svg class="eye-open w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg class="eye-closed w-5 h-5 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
         </div>
-        <button
-          type="submit"
-          class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-lg transition shadow-sm"
-        >
-          Register Account ➔
+
+        <div>
+          <label for="reg-confirm" class="block text-sm font-semibold text-slate-700 mb-1">Confirm Password</label>
+          <div class="relative flex items-center">
+            <input id="reg-confirm" type="password" minlength="6" required placeholder="Re-enter your password"
+                   class="w-full border border-slate-300 rounded-lg pl-3.5 pr-10 py-2.5 text-sm focus:outline-none focus:border-blue-700" />
+            <button type="button" onclick="togglePassword('reg-confirm', this)" aria-label="Toggle confirm password visibility"
+                    class="absolute right-3 text-slate-500 hover:text-slate-800 focus:outline-none">
+              <svg class="eye-open w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg class="eye-closed w-5 h-5 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button id="reg-btn" type="submit"
+                class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-2.5 rounded-lg shadow transition">
+          Create Passenger Account
         </button>
       </form>
 
-      <div class="text-center text-xs text-slate-500 pt-3 border-t border-slate-100">
-        Already have an account? <a href="login.html" class="text-[#1e3a8a] font-bold hover:underline">Sign In Here</a>
-      </div>
+      <p class="text-center text-sm text-slate-600 mt-6">
+        Already have an account?
+        <a href="login.html" class="text-blue-800 font-bold hover:underline">Sign In</a>
+      </p>
     </div>
   </main>
 
-  <script src="/static/js/api.js"></script>
+  <script src="js/api.js"></script>
   <script>
-    document.getElementById("register-form").addEventListener("submit", async (e) => {
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const eyeOpen = btn.querySelector(".eye-open");
+      const eyeClosed = btn.querySelector(".eye-closed");
+      const isPassword = input.type === "password";
+      input.type = isPassword ? "text" : "password";
+      eyeOpen.classList.toggle("hidden", isPassword);
+      eyeClosed.classList.toggle("hidden", !isPassword);
+    }
+
+    const RESOLVED_API_BASE = (typeof API_BASE !== "undefined" && !API_BASE.includes("127.0.0.1") && !API_BASE.includes("localhost"))
+      ? API_BASE
+      : `${window.location.origin}/api`;
+
+    async function handleRegister(e) {
       e.preventDefault();
-      const msgBox = document.getElementById("msg-box");
+      const msgBox = document.getElementById("reg-msg");
+      const btn = document.getElementById("reg-btn");
       msgBox.classList.add("hidden");
 
-      const data = await apiRequest("/register/", "POST", {
-        username: document.getElementById("username").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        password: document.getElementById("password").value
-      });
+      const username = document.getElementById("reg-username").value.trim();
+      const email = document.getElementById("reg-email").value.trim();
+      const password = document.getElementById("reg-password").value;
+      const confirm = document.getElementById("reg-confirm").value;
 
-      msgBox.classList.remove("hidden");
-      if (data && data.message) {
-        msgBox.className = "p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold rounded-lg";
-        msgBox.textContent = "Account registered! Redirecting to login...";
-        setTimeout(() => window.location.href = "login.html", 1200);
-      } else {
-        msgBox.className = "p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-lg";
-        msgBox.textContent = data?.username || data?.error || "Registration failed.";
+      if (password !== confirm) {
+        msgBox.className = "bg-red-100 border border-red-300 text-red-700 text-sm p-3 rounded-lg mb-4";
+        msgBox.textContent = "Passwords do not match.";
+        msgBox.classList.remove("hidden");
+        return;
       }
-    });
+
+      btn.disabled = true;
+      btn.textContent = "Creating account...";
+
+      try {
+        const res = await fetch(`${RESOLVED_API_BASE}/register/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, email, password }),
+        });
+
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(`Server returned HTTP ${res.status}. Check Render logs for details.`);
+        }
+
+        if (!res.ok) {
+          const errorDetail = typeof data === "object"
+            ? Object.entries(data).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join(" | ")
+            : "Registration failed";
+          throw new Error(errorDetail);
+        }
+
+        msgBox.className = "bg-green-100 border border-green-300 text-green-800 text-sm p-3 rounded-lg mb-4";
+        msgBox.textContent = "Account created successfully! Redirecting to login...";
+        msgBox.classList.remove("hidden");
+
+        setTimeout(() => { window.location.href = "login.html"; }, 1500);
+      } catch (err) {
+        msgBox.className = "bg-red-100 border border-red-300 text-red-700 text-sm p-3 rounded-lg mb-4";
+        msgBox.textContent = err.message;
+        msgBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create Passenger Account";
+      }
+    }
   </script>
 </body>
 </html>
