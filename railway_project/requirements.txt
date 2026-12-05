@@ -15,3 +15,6 @@ python-decouple
 qrcode[pil]
 Pillow
 reportlab
+
+twilio
+requests
