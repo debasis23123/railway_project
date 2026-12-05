@@ -11,3 +11,7 @@ gunicorn
 whitenoise
 dj-database-url
 python-decouple
+
+qrcode[pil]
+Pillow
+reportlab
