@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -231,7 +231,7 @@
     </form>
   </main>
 
-  <script src="/static/js/api.js"></script>
+  <script src="js/api.js"></script>
   <script>
     let trainRoutes = {};
 
@@ -425,6 +425,60 @@
       generatePassengerCards();
       fetchTrains();
     });
+  </script>
+  <script>
+    let selectedSeats = [];
+    const bookedSeats = ["3", "8"];
+    const berths = ["Lower (LB)", "Middle (MB)", "Upper (UB)", "Side Lower (SL)"];
+
+    function syncSeatGrid() {
+      const grid = document.getElementById("coach-seat-grid");
+      if (!grid) return;
+      const cls = (document.getElementById("travel-class")?.value || "SL").toUpperCase();
+      const maxP = parseInt(document.getElementById("passenger-count")?.value || 1, 10);
+      const priceText = document.getElementById("live-rate")?.textContent || "₹0";
+      const unitPrice = parseFloat(priceText.replace(/[^\d.]/g, "")) || 0;
+      const prefix = cls === "SL" ? "S1" : cls === "3A" ? "B1" : cls === "2A" ? "A1" : "H1";
+
+      selectedSeats = selectedSeats.filter(s => s.startsWith(prefix)).slice(0, maxP);
+      grid.innerHTML = "";
+
+      for (let i = 1; i <= 12; i++) {
+        const label = `${prefix}-${i}`;
+        const isBooked = bookedSeats.includes(String(i));
+        const isSel = selectedSeats.includes(label);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = isBooked;
+        btn.className = isBooked
+          ? "p-3 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-left cursor-not-allowed"
+          : isSel
+            ? "p-3 rounded-xl border-2 border-amber-600 bg-amber-500 text-slate-950 text-left shadow-sm"
+            : "p-3 rounded-xl border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100 text-slate-800 text-left";
+        btn.innerHTML = `<div class="flex justify-between font-bold text-xs"><span>${label}</span><span>${isBooked ? "BOOKED" : isSel ? "SELECTED" : "OPEN"}</span></div><div class="text-[11px] mt-1">${berths[(i - 1) % 4]}</div><div class="text-sm font-mono font-extrabold mt-1">₹${unitPrice.toLocaleString("en-IN")}</div>`;
+        btn.onclick = () => {
+          if (selectedSeats.includes(label)) selectedSeats = selectedSeats.filter(s => s !== label);
+          else if (selectedSeats.length < maxP) selectedSeats.push(label);
+          else return alert(`Max ${maxP} seat(s) allowed for ${maxP} passenger(s).`);
+          syncSeatGrid();
+        };
+        grid.appendChild(btn);
+      }
+
+      document.getElementById("seat-selection-badge").textContent = `Selected: ${selectedSeats.length} / ${maxP} Seat(s)`;
+      const count = selectedSeats.length > 0 ? selectedSeats.length : maxP;
+      const total = Math.round(unitPrice * count * 100) / 100;
+      document.getElementById("live-total").textContent = `₹${total.toLocaleString("en-IN")}`;
+      document.getElementById("summary-total").textContent = `₹${total.toLocaleString("en-IN")}`;
+      document.getElementById("summary-count").textContent = selectedSeats.length > 0 ? `${selectedSeats.length} (${selectedSeats.join(", ")})` : `${maxP}`;
+    }
+
+    const origCalc = window.calculateDynamicFare;
+    window.calculateDynamicFare = function() {
+      if (origCalc) origCalc();
+      syncSeatGrid();
+    };
+    document.addEventListener("DOMContentLoaded", () => setTimeout(syncSeatGrid, 400));
   </script>
 </body>
 </html>
