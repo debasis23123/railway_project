@@ -126,13 +126,33 @@
             </div>
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
               <span class="text-[10px] text-slate-500 font-bold uppercase">Fare / Berth</span>
-              <div id="live-rate" class="text-base font-extrabold text-slate-800 font-mono mt-0.5">&#8377;0</div>
+              <div id="live-rate" class="text-base font-extrabold text-slate-800 font-mono mt-0.5">₹0</div>
             </div>
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
               <span class="text-[10px] text-slate-500 font-bold uppercase">Total Payable</span>
-              <div id="live-total" class="text-base font-extrabold text-emerald-600 font-mono mt-0.5">&#8377;0</div>
+              <div id="live-total" class="text-base font-extrabold text-emerald-600 font-mono mt-0.5">₹0</div>
             </div>
           </div>
+
+        <!-- INTERACTIVE SEAT & BERTH SELECTION -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5 text-sm font-extrabold text-[#0f2454]">
+              <span class="w-6 h-6 rounded-full bg-[#1e3a8a] text-white flex items-center justify-center text-xs">S</span>
+              Select Your Seat(s) — Live Station &amp; Class Price Per Seat
+            </div>
+            <span id="seat-selection-badge" class="bg-blue-50 text-[#1e3a8a] text-[11px] font-bold px-3 py-1 rounded-lg border border-blue-200">
+              Selected: 0 / 1 Seat
+            </span>
+          </div>
+          <div class="flex flex-wrap gap-4 text-[11px] text-slate-600">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-50 border border-emerald-400 inline-block"></span> Available (Shows Seat Price)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> Selected Seat</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Booked</span>
+          </div>
+          <div id="coach-seat-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+
         </div>
 
         <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
@@ -202,7 +222,7 @@
             </div>
             <div class="flex justify-between text-slate-500">
               <span>Rate per Berth:</span>
-              <span id="summary-rate" class="font-mono font-semibold text-slate-800">&#8377;0 / seat</span>
+              <span id="summary-rate" class="font-mono font-semibold text-slate-800">₹0 / seat</span>
             </div>
             <div class="flex justify-between text-slate-500">
               <span>Passengers:</span>
@@ -213,7 +233,7 @@
           <div class="pt-4 border-t border-slate-100">
             <span class="text-[11px] text-slate-400 uppercase font-extrabold">Total Payable Amount</span>
             <div class="text-3xl font-extrabold text-[#1e3a8a] font-mono mt-1" id="summary-total">
-              &#8377;0
+              ₹0
             </div>
             <p class="text-[11px] text-slate-500 mt-1">Includes instant ERS PDF dispatch to your email.</p>
           </div>
@@ -223,7 +243,7 @@
             id="submit-btn"
             class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm"
           >
-            <span>Confirm & Book Ticket</span> &#10132;
+            <span>Confirm & Book Ticket</span> ➔
           </button>
         </div>
       </div>
@@ -250,7 +270,7 @@
         trains.forEach(train => {
           trainSelect.innerHTML += `
             <option value="${train.id}" data-name="${train.name}" data-price="${train.price_per_km}">
-              ${train.name} (&#8377;${train.price_per_km}/km)
+              ${train.name} (₹${train.price_per_km}/km)
             </option>
           `;
           trainRoutes[train.id] = (train.routes || []).map(r => ({
@@ -300,11 +320,69 @@
       calculateDynamicFare();
     }
 
+        let selectedSeats = [];
+    const bookedSeats = ["3", "8"];
+    const berthTypes = ["Lower (LB)", "Middle (MB)", "Upper (UB)", "Side Lower (SL)"];
+
+    function renderSeatGrid(singleFare, travelClass, passengerCount) {
+      const grid = document.getElementById("coach-seat-grid");
+      if (!grid) return;
+
+      const prefix = travelClass === "SL" ? "S1" : travelClass === "3A" ? "B1" : travelClass === "2A" ? "A1" : "H1";
+      selectedSeats = selectedSeats.filter(s => s.startsWith(prefix)).slice(0, passengerCount);
+      grid.innerHTML = "";
+
+      for (let i = 1; i <= 12; i++) {
+        const label = `${prefix}-${i}`;
+        const isBooked = bookedSeats.includes(String(i));
+        const isSel = selectedSeats.includes(label);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = isBooked;
+        btn.className = isBooked
+          ? "p-3 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-left cursor-not-allowed"
+          : isSel
+            ? "p-3 rounded-xl border-2 border-amber-600 bg-amber-500 text-slate-950 text-left shadow-sm transition"
+            : "p-3 rounded-xl border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100 text-slate-800 text-left transition";
+
+        btn.innerHTML = `
+          <div class="flex justify-between items-center font-bold text-xs">
+            <span>${label}</span>
+            <span class="text-[10px] uppercase px-1.5 py-0.5 rounded ${isBooked ? "bg-slate-200" : isSel ? "bg-slate-900 text-white" : "bg-emerald-200/80"}">
+              ${isBooked ? "Booked" : isSel ? "Selected" : "Open"}
+            </span>
+          </div>
+          <div class="text-[11px] mt-1">${berthTypes[(i - 1) % 4]}</div>
+          <div class="text-sm font-mono font-extrabold mt-1">\u20b9${singleFare.toLocaleString("en-IN")}</div>
+        `;
+
+        btn.onclick = () => {
+          if (selectedSeats.includes(label)) {
+            selectedSeats = selectedSeats.filter(s => s !== label);
+          } else if (selectedSeats.length < passengerCount) {
+            selectedSeats.push(label);
+          } else {
+            alert(`You selected ${passengerCount} passenger(s). Increase Passengers or unselect a seat first.`);
+            return;
+          }
+          calculateDynamicFare();
+        };
+        grid.appendChild(btn);
+      }
+
+      const badge = document.getElementById("seat-selection-badge");
+      if (badge) badge.textContent = `Selected: ${selectedSeats.length} / ${passengerCount} Seat(s)`;
+    }
+
     function calculateDynamicFare() {
       const trainSelect = document.getElementById("train-select");
       const sourceSelect = document.getElementById("source-select");
       const destSelect = document.getElementById("dest-select");
+      const travelClass = (document.getElementById("travel-class")?.value || "SL").trim().toUpperCase();
       const passengerCount = parseInt(document.getElementById("passenger-count").value || 1, 10);
+
+      const classMultipliers = { SL: 0.5, "3A": 1.0, "2A": 2.0, "1A": 3.0 };
+      const multiplier = classMultipliers[travelClass] || 0.5;
 
       const trainOption = trainSelect.options[trainSelect.selectedIndex];
       const sourceOption = sourceSelect.options[sourceSelect.selectedIndex];
@@ -312,29 +390,36 @@
 
       if (!trainOption?.dataset.price || !sourceOption?.dataset.km || !destOption?.dataset.km) {
         document.getElementById("live-distance").textContent = "0 km";
-        document.getElementById("live-rate").textContent = "&#8377;0";
-        document.getElementById("live-total").textContent = "&#8377;0";
+        document.getElementById("live-rate").textContent = "\u20b90";
+        document.getElementById("live-total").textContent = "\u20b90";
+        renderSeatGrid(0, travelClass, passengerCount);
         return;
       }
 
       const srcKm = parseFloat(sourceOption.dataset.km);
       const dstKm = parseFloat(destOption.dataset.km);
       const ratePerKm = parseFloat(trainOption.dataset.price);
-
       const distance = Math.abs(dstKm - srcKm);
-      const singleFare = distance * ratePerKm;
-      const totalFare = singleFare * passengerCount;
+      const singleFare = Math.round(distance * ratePerKm * multiplier * 100) / 100;
+
+      renderSeatGrid(singleFare, travelClass, passengerCount);
+
+      const billableSeats = selectedSeats.length > 0 ? selectedSeats.length : passengerCount;
+      const totalFare = Math.round(singleFare * billableSeats * 100) / 100;
 
       document.getElementById("live-distance").textContent = `${distance} km`;
-      document.getElementById("live-rate").textContent = `&#8377;${singleFare.toLocaleString("en-IN")}`;
-      document.getElementById("live-total").textContent = `&#8377;${totalFare.toLocaleString("en-IN")}`;
+      document.getElementById("live-rate").textContent = `\u20b9${singleFare.toLocaleString("en-IN")}`;
+      document.getElementById("live-total").textContent = `\u20b9${totalFare.toLocaleString("en-IN")}`;
 
       document.getElementById("summary-train").textContent = trainOption.dataset.name;
-      document.getElementById("summary-route").textContent = `${sourceOption.text.split(" ")[0]} &rarr; ${destOption.text.split(" ")[0]}`;
+      document.getElementById("summary-route").textContent = `${sourceOption.text.split(" ")[0]} \u2192 ${destOption.text.split(" ")[0]}`;
       document.getElementById("summary-distance").textContent = `${distance} km`;
-      document.getElementById("summary-rate").textContent = `&#8377;${singleFare.toLocaleString("en-IN")} / seat`;
-      document.getElementById("summary-count").textContent = passengerCount;
-      document.getElementById("summary-total").textContent = `&#8377;${totalFare.toLocaleString("en-IN")}`;
+      document.getElementById("summary-rate").textContent = `\u20b9${singleFare.toLocaleString("en-IN")} (${travelClass})`;
+      document.getElementById("summary-count").textContent = selectedSeats.length > 0
+        ? `${selectedSeats.length} (${selectedSeats.join(", ")})`
+        : `${passengerCount}`;
+      document.getElementById("summary-total").textContent = `\u20b9${totalFare.toLocaleString("en-IN")}`;
+    }`;
     }
 
     function generatePassengerCards() {
@@ -412,7 +497,7 @@
       alertBox.textContent = res?.error || "Booking failed. Please verify your inputs and try again.";
       alertBox.classList.remove("hidden");
       btn.disabled = false;
-      btn.textContent = "Confirm & Book Ticket &#10132;";
+      btn.textContent = "Confirm & Book Ticket ➔";
     });
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -440,7 +525,7 @@
       if (!grid) return;
       const cls = (document.getElementById("travel-class")?.value || "SL").toUpperCase();
       const maxP = parseInt(document.getElementById("passenger-count")?.value || 1, 10);
-      const priceText = document.getElementById("live-rate")?.textContent || "&#8377;0";
+      const priceText = document.getElementById("live-rate")?.textContent || "₹0";
       const unitPrice = parseFloat(priceText.replace(/[^\d.]/g, "")) || 0;
       const prefix = cls === "SL" ? "S1" : cls === "3A" ? "B1" : cls === "2A" ? "A1" : "H1";
 
@@ -459,7 +544,7 @@
           : isSel
             ? "p-3 rounded-xl border-2 border-amber-600 bg-amber-500 text-slate-950 text-left shadow-sm"
             : "p-3 rounded-xl border border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100 text-slate-800 text-left";
-        btn.innerHTML = `<div class="flex justify-between font-bold text-xs"><span>${label}</span><span>${isBooked ? "BOOKED" : isSel ? "SELECTED" : "OPEN"}</span></div><div class="text-[11px] mt-1">${berths[(i - 1) % 4]}</div><div class="text-sm font-mono font-extrabold mt-1">&#8377;${unitPrice.toLocaleString("en-IN")}</div>`;
+        btn.innerHTML = `<div class="flex justify-between font-bold text-xs"><span>${label}</span><span>${isBooked ? "BOOKED" : isSel ? "SELECTED" : "OPEN"}</span></div><div class="text-[11px] mt-1">${berths[(i - 1) % 4]}</div><div class="text-sm font-mono font-extrabold mt-1">₹${unitPrice.toLocaleString("en-IN")}</div>`;
         btn.onclick = () => {
           if (selectedSeats.includes(label)) selectedSeats = selectedSeats.filter(s => s !== label);
           else if (selectedSeats.length < maxP) selectedSeats.push(label);
@@ -472,8 +557,8 @@
       document.getElementById("seat-selection-badge").textContent = `Selected: ${selectedSeats.length} / ${maxP} Seat(s)`;
       const count = selectedSeats.length > 0 ? selectedSeats.length : maxP;
       const total = Math.round(unitPrice * count * 100) / 100;
-      document.getElementById("live-total").textContent = `&#8377;${total.toLocaleString("en-IN")}`;
-      document.getElementById("summary-total").textContent = `&#8377;${total.toLocaleString("en-IN")}`;
+      document.getElementById("live-total").textContent = `₹${total.toLocaleString("en-IN")}`;
+      document.getElementById("summary-total").textContent = `₹${total.toLocaleString("en-IN")}`;
       document.getElementById("summary-count").textContent = selectedSeats.length > 0 ? `${selectedSeats.length} (${selectedSeats.join(", ")})` : `${maxP}`;
     }
 
